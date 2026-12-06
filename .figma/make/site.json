@@ -1,0 +1,10 @@
+{
+  "description": "A Malaysian wedding invitation for guests to RSVP, view event details, share photo memories and wishes, and explore gift options in one place.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
