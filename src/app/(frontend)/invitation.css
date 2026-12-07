@@ -1,5 +1,4 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap');
-@import 'tailwindcss';
 
 @layer base {
   body{margin:0;color:#47352f;font:500 14px/1.65 'Plus Jakarta Sans',sans-serif;background-color:#faf5ea;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23e7d8c8' stroke-opacity='.68'%3E%3Cpath d='M24 6c0 10 8 18 18 18-10 0-18 8-18 18 0-10-8-18-18-18 10 0 18-8 18-18Z'/%3E%3Cpath d='M24 16q3 5 8 8-5 3-8 8-3-5-8-8 5-3 8-8ZM0 0l5 5M48 0l-5 5M0 48l5-5m43 5-5-5'/%3E%3C/g%3E%3C/svg%3E")}
@@ -13,7 +12,15 @@ footer{padding:23px 0 18px;font-size:10px;color:#735448;line-height:1.8}footer s
 @media(max-width:550px){.nav{grid-template-columns:repeat(3,1fr)}.wrap{padding-top:29px}.top-inner{padding:0 16px}.scene{min-height:145px;object-fit:cover}}
 @media(prefers-reduced-motion:reduce){.petals{animation:none}}
 .hall-button{background:#f2e2df;color:#603a46;border:1px solid #bc9c8e;font-weight:700}.hall-button:hover{background:#e9cdd0}
-.hall-couple,.hall-token{position:absolute;display:grid;place-items:center;min-width:44px}.hall-couple{left:50%;top:13%;transform:translate(-50%,-50%);grid-template-columns:repeat(2,minmax(0,1fr));width:15%}.hall-couple svg,.hall-token svg{width:100%;max-width:36px}.hall-token{width:7%;transform:translate(-50%,-50%);transition:left .12s linear,top .12s linear}.hall-token:hover,.hall-token:focus-visible{z-index:2;background:#fff7e8a0}.hall-you{z-index:1}.hall-you-label{position:absolute;bottom:85%;white-space:nowrap;background:#fffaf0;border:1px solid #bc9c8e;padding:0 4px;font-size:12px;font-weight:700;color:#603a46}.hall-paused .hall-token{transition:none}
+.hall-couple,.hall-token{position:absolute;display:grid;place-items:center;min-width:44px}.hall-couple{left:50%;top:13%;transform:translate(-50%,-50%);grid-template-columns:repeat(2,minmax(0,1fr));width:15%}.hall-couple svg,.hall-token svg{width:100%;max-width:36px}.hall-token{width:7%;transform:translate(-50%,-50%);transition:left .12s linear,top .12s linear}.hall-token:hover,.hall-token:focus-visible{z-index:2}.hall-token:hover .hall-name-label,.hall-token:focus-visible .hall-name-label{text-decoration:underline}.hall-you{z-index:1}.hall-name-label{position:absolute;top:calc(50% + clamp(8px, 2.34vw, 16px));left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:1.2;font-weight:700;color:#32231f;text-shadow:0 0 2px #fff5e5,0 1px #fff5e5}.hall-paused .hall-token{transition:none}
 @media(min-width:551px){.nav{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(min-width:551px) and (max-width:680px){.nav button{gap:3px}.nav button span{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.hall-token{transition:none}}
+.hall-reaction{position:absolute;bottom:75%;font-size:26px;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 2px #fff4df);animation:hall-rise 1.2s ease-out both}.hall-heart{color:#a32953;font-size:34px}
+.hall-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}.hall-confetti span{position:absolute;width:7px;height:9px;animation:hall-fall 1.85s ease-out both}
+@keyframes hall-rise{0%{transform:translateY(4px) scale(.7);opacity:0}20%{opacity:1}65%,100%{transform:translateY(-15px) scale(1.1);opacity:1}}
+@keyframes hall-fall{from{transform:translate(-12px,-90px) rotate(0);opacity:0}15%,70%{opacity:1}to{transform:translate(24px,55px) rotate(240deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.hall-reaction,.hall-confetti span{animation:none}.hall-confetti span:nth-child(even){display:none}}
+.hall-photo-flash{background:#fff3dd;animation:hall-shutter .32s ease-out both}
+@keyframes hall-shutter{from{opacity:.43}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.hall-photo-flash{display:none}}
