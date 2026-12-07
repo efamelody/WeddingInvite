@@ -131,40 +131,41 @@ Use the lightest stack that satisfies the request:
 Payload is this template's durable data, admin, auth, and content layer. Use it
 for structured app data, not only editorial CMS content.
 
-## Figma-Managed Payload Rules
+## Vercel + Neon Payload Rules
 
-This is not a vanilla self-hosted Payload project. Figma Cloud provides the
-database, auth integration, file storage, deployment runtime, and platform
-secrets through `@payloadcms/figma`.
+This project uses Vercel for Next.js/Payload deployment, Neon PostgreSQL for
+Payload records, and Neon Object Storage for uploaded media. Use `buildConfig()`
+in `src/payload.config.ts`, `postgresAdapter`, `s3Storage`, and `withPayload`.
+Do not replace `buildConfig()` with Figma `buildFigmaConfig()`.
 
-Package-level `@payloadcms/figma` internals are platform-owned and may not be
-present in this generated app workspace. Do not inspect, duplicate, or
-reinterpret bootstrap/env/OAuth behavior in app code. Keep those internals intact
-and follow the Make-specific rules below.
+Required server-only environment variables:
 
-Use `buildFigmaConfig()` in `src/payload.config.ts`. Do not replace it with
-Payload's raw `buildConfig()`.
+- `DATABASE_URL`, optionally `DATABASE_URL_UNPOOLED` for direct migration
+  connections
+- `PAYLOAD_SECRET`
+- `S3_BUCKET`
+- `AWS_ENDPOINT_URL_S3`
+- `AWS_REGION`
+- `AWS_ACCESS_KEY_ID`
+- `AWS_SECRET_ACCESS_KEY`
 
-Do not add or configure:
+Configure Payload-native admin auth; do not rely on Figma SSO. Keep database
+secrets, storage credentials, and Payload secrets out of client bundles and
+repository files. Do not hard-code dummy secrets.
 
-- `db`
-- `secret`
-- default `editor`
-- Mongo/Postgres/SQLite/database adapter packages
-- OAuth/auth plugins for Payload Admin Panel auth
-- cloud-storage plugins for normal uploads
-- migration files, DDL, local database setup, or connection-string instructions
-
-If a shell command complains about missing Payload/Figma backend env vars, first
-check whether you are running outside the Make lifecycle/dev-server environment.
-Do not hard-code dummy secrets, run `@payloadcms/figma init`, or ask the user to
-provide platform-owned values.
+Payload PostgreSQL migrations live in `src/migrations`. Generate, review,
+and test them; run `payload migrate` before production `payload build`. The
+committed Vercel build runs `pnpm payload migrate && pnpm build`. Use separate
+production/preview Neon branches, databases, buckets, credentials, and Vercel
+environment variables where appropriate.
 
 ## Secrets And Environment Variables
 
-Payload/Figma backend env vars and secrets are platform-owned. In generated Make
-apps, do not ask the user to provide these values, hard-code placeholders, add
-dummy values, or expose them in client code.
+Payload/Vercel/Neon backend env vars and secrets are platform-owned. Do not ask
+the user to paste secret values into chat, hard-code placeholders, add dummy
+values, or expose secrets in client code. Add, replace, or delete user-provided
+environment variables only when the user explicitly asks for secret or
+integration setup.
 
 For third-party integrations, collect API keys, client secrets, and tokens with
 the Make environment-variable card flow, then reference them from server-only
@@ -204,8 +205,8 @@ Keep three authorization concerns distinct:
 - Generated app auth controls who can log into the published app.
 
 This template starts with only the `admins` auth collection. It is configured as
-`admin.user` and is exclusively for CMS editors using Figma SSO. Public visitors
-remain unauthenticated unless the user asks for app login.
+`admin.user` for CMS editors using Payload-native auth. Public visitors remain
+unauthenticated unless the user asks for app login.
 
 When the user requests public signup, login, profiles, or user-owned data, create
 an auth-enabled `Users` collection with slug `users`, register it in
@@ -214,12 +215,12 @@ Never use `Admins` for public signup or grant app users Payload Admin access.
 
 Do not use generated app auth to grant Payload Admin access, and do not use
 Payload Admin users for public app signup. Payload Admin auth is
-platform/control-plane behavior and may use Figma SSO and/or Payload-native auth.
+platform/control-plane behavior and uses Payload-native auth.
 Do not build or modify Payload Admin login unless the user explicitly asks for
 CMS/admin access behavior.
 If the request is about `/admin`, CMS editors, or who can manage content, work
-with the existing Payload Admin / `@payloadcms/figma` / platform-owned admin
-auth setup instead of adding generated app login.
+with the existing Payload Admin / Payload-native admin auth setup instead of
+adding generated app login.
 
 When implementing app login, signup, account management, roles, protected pages,
 email/password auth, OAuth, Google sign-in, magic links, or custom app auth, use

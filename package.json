@@ -1,23 +1,26 @@
 {
-  "name": "figma-make-app",
+  "name": "wedding-invite",
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "pnpm@10.34.3",
   "scripts": {
     "dev": "node .figma/make/dev.mjs",
-    "build": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload build",
-    "start": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" next start",
+    "build": "payload build",
+    "start": "next start",
     "format": "oxfmt",
-    "generate:importmap": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload generate:importmap",
-    "generate:types": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload generate:types",
-    "payload": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload"
+    "generate:importmap": "payload generate:importmap",
+    "generate:types": "payload generate:types",
+    "payload": "payload"
   },
   "dependencies": {
+    "@payloadcms/db-postgres": "4.0.0-beta.11",
     "@payloadcms/figma": "1.0.0-beta.4",
     "@payloadcms/next": "4.0.0-beta.11",
     "@payloadcms/plugin-cloud-storage": "4.0.0-beta.11",
     "@payloadcms/plugin-mcp": "4.0.0-beta.11",
     "@payloadcms/richtext-lexical": "4.0.0-beta.11",
+    "@payloadcms/storage-s3": "4.0.0-beta.11",
     "@payloadcms/translations": "4.0.0-beta.11",
     "@payloadcms/ui": "4.0.0-beta.11",
     "graphql": "^16.8.1",
