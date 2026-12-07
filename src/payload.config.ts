@@ -10,6 +10,7 @@ import { Media } from './collections/Media'
 import { Folders } from './collections/Folders'
 import { Tags } from './collections/Tags'
 import { Polaroids } from './collections/Polaroids'
+import { RSVPs } from './collections/RSVPs'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -55,7 +56,7 @@ export default buildConfig({
     fallbackLanguage: 'en',
     supportedLanguages: { en: adminLanguage },
   },
-  collections: [Admins, Media, Folders, Tags, Polaroids],
+  collections: [Admins, Media, Folders, Tags, Polaroids, RSVPs],
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

@@ -21,7 +21,7 @@ const outfitColors = [
   ['Peach','#c47963'],['Teal','#347d79'],['Midnight','#46576b'],
 ] as const
 type OutfitColor = 'original' | typeof outfitColors[number][0]
-type Avatar = Record<keyof typeof commonChoices|'outfit'|'hair',number> & {wardrobe:Wardrobe; outfitColor:OutfitColor}
+export type Avatar = Record<keyof typeof commonChoices|'outfit'|'hair',number> & {wardrobe:Wardrobe; outfitColor:OutfitColor}
 export const defaultAvatar:Avatar = {wardrobe:'men',body:2,outfit:0,face:0,hair:0,accessory:0,outfitColor:'original'}
 export type HallGuest = {name:string;wish:string;avatar:Avatar}
 type AvatarProps = {avatar:Avatar;setAvatar:(avatar:Avatar)=>void}
@@ -116,6 +116,32 @@ export function AvatarCreator({avatar,setAvatar}:AvatarProps) {
       </div>)}</div>
     </div>
   </details>
+}
+
+function SaveCharacter({defaultName,onSave}:{defaultName:string;onSave?:(name:string)=>Promise<string>}) {
+  const [name,setName]=useState(defaultName)
+  const [busy,setBusy]=useState(false)
+  const [notice,setNotice]=useState('')
+  const [error,setError]=useState('')
+  useEffect(()=>setName(defaultName),[defaultName])
+  if(!onSave)return null
+  return <form className="mt-4 border border-[#dccaaf] bg-[#f7ecdf] p-3" onSubmit={e=>{
+    e.preventDefault()
+    const trimmed=name.trim()
+    if(!trimmed){setError('Add your name so we know whose character this is.');return}
+    setBusy(true);setError('');setNotice('')
+    void onSave(trimmed)
+      .then(message=>setNotice(message))
+      .catch((err:unknown)=>setError(err instanceof Error?err.message:'Couldn’t save your character. Please try again.'))
+      .finally(()=>setBusy(false))
+  }}>
+    <h3 className="font-bold">Save your character</h3>
+    <p>Your design is saved with your RSVP and appears in the hall when you’re attending.</p>
+    <label>Your name<input value={name} maxLength={80} onChange={e=>setName(e.target.value)} placeholder="Name on your RSVP"/></label>
+    <button className="primary" disabled={busy}>{busy?'Saving…':'Save my character'}</button>
+    {error&&<p role="alert" className="mt-2 font-bold">{error}</p>}
+    <p role="status" className="mt-2">{notice}</p>
+  </form>
 }
 
 const samples:HallGuest[] = [
@@ -271,7 +297,15 @@ function Portrait({partner,avatar,onClose}:{partner:PhotoPartner;avatar:Avatar;o
   </dialog>
 }
 
-export default function Hall({avatar,setAvatar,guest,onRSVP}:AvatarProps & {guest?:HallGuest;onRSVP:()=>void}) {
+type HallProps = AvatarProps & {
+  guest?: HallGuest
+  guests?: HallGuest[]
+  onRSVP: () => void
+  onSaveAvatar?: (name: string) => Promise<string>
+  savedName?: string
+}
+
+export default function Hall({avatar,setAvatar,guest,guests=[],onRSVP,onSaveAvatar,savedName=''}:HallProps) {
   const [player,setPlayer]=useState<Point>([12,14])
   const [npcs,setNpcs]=useState(spawns)
   const [selected,setSelected]=useState<number|null>(null)
@@ -413,9 +447,10 @@ export default function Hall({avatar,setAvatar,guest,onRSVP}:AvatarProps & {gues
     timer.current=window.setTimeout(()=>setEffect(undefined),kind==='Heart'||kind==='Clap'?1250:2400)
   }
   const at=([x,y]:Point)=>({left:`${(x+.5)/columns*100}%`,top:`${(y+.5)/rows*100}%`})
-  const message=selected===3?{name:guest?.name??'You',wish:guest?.wish??'Try an RSVP to give your avatar a wedding wish.'}:selected===4?{name:'Aisyah & Hakim',wish:'Selamat datang! Thank you for celebrating with us.'}:selected===null?null:samples[selected]
+  const displayGuests=guests.length?guests.slice(0,3):samples
+  const message=selected===3?{name:guest?.name??'You',wish:guest?.wish??'Submit an RSVP to give your avatar a wedding wish.'}:selected===4?{name:'Aisyah & Hakim',wish:'Selamat datang! Thank you for celebrating with us.'}:selected===null?null:displayGuests[selected]??null
   return <section ref={hall} className="card panel relative left-1/2 mx-0! w-[min(1080px,calc(100vw_-_32px))] -translate-x-1/2 fullscreen:left-0 fullscreen:translate-x-0 fullscreen:overflow-auto">
-    <div className="flex flex-wrap items-start justify-between gap-2"><div><div className="mb-2 font-bold uppercase tracking-widest text-[#754e59]">✿ Majlis Maya</div><h2>Virtual Wedding Hall</h2></div><span className="border border-[#d4b7a7] bg-[#f1dfd7] px-2 py-1 font-bold">Local preview</span></div>
+    <div className="flex flex-wrap items-start justify-between gap-2"><div><div className="mb-2 font-bold uppercase tracking-widest text-[#754e59]">✿ Majlis Maya</div><h2>Virtual Wedding Hall</h2></div><span className="border border-[#d4b7a7] bg-[#f1dfd7] px-2 py-1 font-bold">Live hall</span></div>
     <p id="hall-guide">Tap the floor or use the arrow keys or WASD when the hall is focused. Choose a wandering guest or the couple to read their message.</p>
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-bold">
       <span className="border border-[#d4b7a7] bg-[#f1dfd7] px-2 py-1">{tables.length} side tables · Open walking floor</span>
@@ -438,15 +473,18 @@ export default function Hall({avatar,setAvatar,guest,onRSVP}:AvatarProps & {gues
       {flash&&<div aria-hidden="true" className="hall-photo-flash pointer-events-none absolute inset-0 z-10"/>}
       {effect?.kind==='Confetti'&&<div key={effect.id} aria-hidden="true" className="hall-confetti">{confettiPieces.map((style,i)=><span key={i} style={style}/>)}</div>}
       <button className="hall-couple top-[11%]! w-[15.2%]! [&_svg]:max-w-[42px]!" aria-label="Read the couple's welcome at the pelamin" onClick={e=>{e.stopPropagation();setSelected(4)}}><Sprite a={groomAvatar} ceremonial="groom"/><Sprite a={brideAvatar} ceremonial="bride"/></button>
-      {[...npcs,player].map((p,i)=>{
-        const isPlayer=i===npcs.length
-        const label=isPlayer?'YOU':samples[i].name
-        return <button key={i} className={`hall-token [&_svg]:max-w-[clamp(12px,3.5vw,24px)]! ${isPlayer?'hall-you':''}`} style={at(p)} aria-label={`Read ${isPlayer?'your':`${label}’s`} wish`} onClick={e=>{e.stopPropagation();setSelected(i)}}>
-          <Sprite a={isPlayer?avatar:samples[i].avatar}/>
+      {npcs.slice(0,displayGuests.length).map((p,i)=>{
+        const label=displayGuests[i].name
+        return <button key={`guest-${i}`} className="hall-token [&_svg]:max-w-[clamp(12px,3.5vw,24px)]!" style={at(p)} aria-label={`Read ${label}’s wish`} onClick={e=>{e.stopPropagation();setSelected(i)}}>
+          <Sprite a={displayGuests[i].avatar}/>
           <span aria-hidden="true" className="hall-name-label">{label}</span>
-          {isPlayer&&effect&&effect.kind!=='Confetti'&&<span key={effect.id} aria-hidden="true" className={`hall-reaction ${effect.kind==='Heart'?'hall-heart':''}`}>{effect.kind==='Heart'?'♥':effect.kind==='Clap'?'👏':'🍽️'}</span>}
         </button>
       })}
+      <button className="hall-token hall-you [&_svg]:max-w-[clamp(12px,3.5vw,24px)]!" style={at(player)} aria-label="Read your wish" onClick={e=>{e.stopPropagation();setSelected(3)}}>
+        <Sprite a={avatar}/>
+        <span aria-hidden="true" className="hall-name-label">YOU</span>
+        {effect&&effect.kind!=='Confetti'&&<span key={effect.id} aria-hidden="true" className={`hall-reaction ${effect.kind==='Heart'?'hall-heart':''}`}>{effect.kind==='Heart'?'♥':effect.kind==='Clap'?'👏':'🍽️'}</span>}
+      </button>
     </div>
     {message&&<div className="mt-3 flex items-start justify-between gap-2 border-2 border-[#bc8e92] bg-[#f5e0e2] p-3" role="status"><div className="min-w-0 break-words"><strong>{message.name}</strong><p>{message.wish||'No wish was left.'}</p></div><button className="hall-button w-11 shrink-0" aria-label="Dismiss wish" onClick={()=>{setSelected(null);input.current?.focus()}}>×</button></div>}
     <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -460,7 +498,8 @@ export default function Hall({avatar,setAvatar,guest,onRSVP}:AvatarProps & {gues
     <p className="mt-1 min-h-6" role="status">{reactionNotice}</p>
     {portrait&&<Portrait {...portrait} onClose={()=>{setPortrait(undefined);requestAnimationFrame(()=>poseButtons.current[portrait.partner]?.focus())}}/>}
     <AvatarCreator avatar={avatar} setAvatar={setAvatar}/>
-    <p className="mt-3">Three sample guests wander the hall. Seated guests are decorative, and your avatar and wish are visible only in this preview.</p>
+    <SaveCharacter defaultName={guest?.name??savedName} onSave={onSaveAvatar}/>
+    <p className="mt-3">{guests.length?'Guests who RSVP appear here. Save your character, then send your RSVP to join them.':'Sample guests are shown until the first RSVP arrives. Save your character, then send your RSVP to join the hall.'}</p>
     {!guest&&<button className="primary" onClick={onRSVP}>Add your RSVP & wish</button>}
   </section>
 }

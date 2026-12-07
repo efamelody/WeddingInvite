@@ -149,6 +149,7 @@ export interface Config {
     folders: Folder;
     tags: Tag;
     polaroids: Polaroid;
+    rsvps: Rsvp;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -162,6 +163,7 @@ export interface Config {
     folders: FoldersSelect<false> | FoldersSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     polaroids: PolaroidsSelect<false> | PolaroidsSelect<true>;
+    rsvps: RsvpsSelect<false> | RsvpsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -360,6 +362,38 @@ export interface Polaroid {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rsvps".
+ */
+export interface Rsvp {
+  id: number;
+  name: string;
+  status: 'attending' | 'unable' | 'pending';
+  pax: number;
+  session: '11:00 AM' | '1:00 PM';
+  wish?: string | null;
+  avatar: {
+    wardrobe: 'women' | 'men';
+    body: number;
+    outfit: number;
+    face: number;
+    hair: number;
+    accessory: number;
+    outfitColor: 'original' | 'Sage' | 'Dusty rose' | 'Lilac' | 'Peach' | 'Teal' | 'Midnight';
+  };
+  editToken?: string | null;
+  createdBy?: {
+    relationTo: 'admins';
+    value: number | Admin;
+  } | null;
+  updatedBy?: {
+    relationTo: 'admins';
+    value: number | Admin;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -401,6 +435,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'polaroids';
         value: number | Polaroid;
+      } | null)
+    | ({
+        relationTo: 'rsvps';
+        value: number | Rsvp;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -577,6 +615,33 @@ export interface PolaroidsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rsvps_select".
+ */
+export interface RsvpsSelect<T extends boolean = true> {
+  name?: T;
+  status?: T;
+  pax?: T;
+  session?: T;
+  wish?: T;
+  avatar?:
+    | T
+    | {
+        wardrobe?: T;
+        body?: T;
+        outfit?: T;
+        face?: T;
+        hair?: T;
+        accessory?: T;
+        outfitColor?: T;
+      };
+  editToken?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -658,7 +723,7 @@ export interface CollectionsWidget {
 export interface CollectionQueryWidget {
   data?: {
     title?: string | null;
-    relatedCollection: 'admins' | 'media' | 'folders' | 'tags' | 'polaroids';
+    relatedCollection: 'admins' | 'media' | 'folders' | 'tags' | 'polaroids' | 'rsvps';
     where?:
       | {
           [k: string]: unknown;
@@ -680,7 +745,7 @@ export interface CollectionQueryWidget {
  */
 export interface ActivityWidget {
   data?: {
-    excludedCollections?: ('admins' | 'media' | 'folders' | 'tags' | 'polaroids')[] | null;
+    excludedCollections?: ('admins' | 'media' | 'folders' | 'tags' | 'polaroids' | 'rsvps')[] | null;
   };
   width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }
