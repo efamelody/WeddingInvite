@@ -17,7 +17,8 @@ export const RSVPs: CollectionConfig = {
   access: {
     create: guestSubmission,
     delete: isPayloadAdmin,
-    read: () => true,
+    read: guestSubmission,
+    readVersions: guestSubmission,
     update: guestSubmission,
   },
   fields: [
@@ -68,6 +69,13 @@ export const RSVPs: CollectionConfig = {
       name: 'avatar',
       type: 'group',
       required: true,
+      validate: (value) => {
+        const avatar = value as { wardrobe?: string; outfit?: number } | null | undefined
+        if (avatar?.wardrobe === 'men' && typeof avatar.outfit === 'number' && avatar.outfit > 3) {
+          return 'Men’s outfits are limited to the 4 available designs.'
+        }
+        return true
+      },
       fields: [
         {
           name: 'wardrobe',

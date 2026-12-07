@@ -1,5 +1,5 @@
 import React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import Script from "next/script"
 import { BodyCustomCode, renderHeadCustomCode } from "@/lib/make-custom-code"
 import {
@@ -7,6 +7,7 @@ import {
   sanitizeHtmlAttribute,
 } from "@/lib/make-site-settings"
 import "./styles.css"
+import "./invitation.css"
 
 const defaultTitle = "figma-make-app"
 const title = makeSiteSettings.title ?? defaultTitle
@@ -18,6 +19,10 @@ const socialImage = makeSiteSettings.openGraph?.image
 const googleAnalyticsId = sanitizeHtmlAttribute(
   makeSiteSettings.analytics?.googleAnalyticsId,
 )
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(

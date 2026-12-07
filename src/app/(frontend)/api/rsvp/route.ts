@@ -129,6 +129,7 @@ export async function GET() {
     const payload = await getPayload({ config })
     const list = await payload.find({
       collection: 'rsvps',
+      context: { rsvpSubmission: true },
       depth: 0,
       limit: 200,
       overrideAccess: false,
@@ -149,9 +150,19 @@ export async function POST(request: Request) {
     return reply({ error: 'That RSVP is too large.' }, 413)
   }
 
+  let raw: string
+  try {
+    raw = await request.text()
+  } catch {
+    return reply({ error: 'Send a valid RSVP.' }, 400)
+  }
+  if (new TextEncoder().encode(raw).length > maxBody) {
+    return reply({ error: 'That RSVP is too large.' }, 413)
+  }
+
   let body: Record<string, unknown>
   try {
-    body = await request.json()
+    body = JSON.parse(raw)
   } catch {
     return reply({ error: 'Send a valid RSVP.' }, 400)
   }
@@ -204,8 +215,9 @@ export async function POST(request: Request) {
         where: { id: { equals: rawId } },
       })
       const stored = found.docs[0] as unknown as StoredRsvp | undefined
-      if (!stored) return reply({ error: 'That RSVP couldn’t be found. Please refresh and try again.' }, 404)
-      if (stored.editToken !== editToken) return reply({ error: 'You can only update your own RSVP.' }, 403)
+      if (!stored || stored.editToken !== editToken) {
+        return reply({ error: 'Your saved RSVP is no longer available. Please try again.' }, 410)
+      }
 
       const data: Record<string, unknown> = { name, avatar }
       if (status) data.status = status

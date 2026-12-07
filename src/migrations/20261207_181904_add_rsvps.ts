@@ -104,9 +104,9 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "rsvps_rels" CASCADE;
   DROP TABLE "_rsvps_v" CASCADE;
   DROP TABLE "_rsvps_v_rels" CASCADE;
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_rsvps_fk";
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT IF EXISTS "payload_locked_documents_rels_rsvps_fk";
   
-  DROP INDEX "payload_locked_documents_rels_rsvps_id_idx";
+  DROP INDEX IF EXISTS "payload_locked_documents_rels_rsvps_id_idx";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "rsvps_id";
   DROP TYPE "public"."enum_rsvps_status";
   DROP TYPE "public"."enum_rsvps_session";

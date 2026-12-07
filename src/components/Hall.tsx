@@ -64,12 +64,15 @@ const headwear:Record<Wardrobe,[string,string][]> = {
     ['#987143','M5 5h4V3h4V1h4v3h2v4H5z'],
   ],
 }
-const fabricColor = (a:Avatar) => outfitColors.find(([name])=>name===a.outfitColor)?.[1] ?? garments[a.wardrobe][a.outfit][0]
+const garmentFor = (a:Avatar) => garments[a.wardrobe]?.[a.outfit] ?? garments[a.wardrobe]?.[0] ?? garments.women[0]
+const headwearFor = (a:Avatar) => headwear[a.wardrobe]?.[a.hair] ?? headwear[a.wardrobe]?.[0] ?? headwear.women[0]
+const skinFor = (a:Avatar) => ['#facfb9','#e5ac88','#c98b60','#a96847','#754736'][a.body] ?? '#facfb9'
+const fabricColor = (a:Avatar) => outfitColors.find(([name])=>name===a.outfitColor)?.[1] ?? garmentFor(a)[0]
 
 function Sprite({a, ceremonial, portrait}:{a:Avatar;ceremonial?:'bride'|'groom';portrait?:boolean}) {
-  const skin=['#facfb9','#e5ac88','#c98b60','#a96847','#754736'][a.body]
-  const [,cut,accent,detail]=garments[a.wardrobe][a.outfit]
-  const [headColor,headShape]=headwear[a.wardrobe][a.hair]
+  const skin=skinFor(a)
+  const [,cut,accent,detail]=garmentFor(a)
+  const [headColor,headShape]=headwearFor(a)
   return <svg viewBox="0 0 24 32" width={portrait?24:undefined} height={portrait?32:undefined} aria-hidden="true" shapeRendering="crispEdges">
     <path fill="#8c625047" d="M3 29h18v2H3z"/><path fill="#403538" d="M6 26h5v4H5v-2h1zm7 0h5v2h1v2h-6z"/>
     <path fill={skin} d="M7 5h10v2h2v9h-3v3H8v-3H5V7h2zM2 20h4v5H2zm16 0h4v5h-4z"/>
@@ -299,13 +302,14 @@ function Portrait({partner,avatar,onClose}:{partner:PhotoPartner;avatar:Avatar;o
 
 type HallProps = AvatarProps & {
   guest?: HallGuest
-  guests?: HallGuest[]
+  guests?: (HallGuest & {id?: string | number})[]
+  ownId?: string | number
   onRSVP: () => void
   onSaveAvatar?: (name: string) => Promise<string>
   savedName?: string
 }
 
-export default function Hall({avatar,setAvatar,guest,guests=[],onRSVP,onSaveAvatar,savedName=''}:HallProps) {
+export default function Hall({avatar,setAvatar,guest,guests=[],ownId,onRSVP,onSaveAvatar,savedName=''}:HallProps) {
   const [player,setPlayer]=useState<Point>([12,14])
   const [npcs,setNpcs]=useState(spawns)
   const [selected,setSelected]=useState<number|null>(null)
@@ -447,17 +451,18 @@ export default function Hall({avatar,setAvatar,guest,guests=[],onRSVP,onSaveAvat
     timer.current=window.setTimeout(()=>setEffect(undefined),kind==='Heart'||kind==='Clap'?1250:2400)
   }
   const at=([x,y]:Point)=>({left:`${(x+.5)/columns*100}%`,top:`${(y+.5)/rows*100}%`})
-  const displayGuests=guests.length?guests.slice(0,3):samples
+  const otherGuests=guests.filter(entry=>entry.id===undefined||entry.id!==ownId)
+  const displayGuests=otherGuests.length?otherGuests.slice(0,3):samples
   const message=selected===3?{name:guest?.name??'You',wish:guest?.wish??'Submit an RSVP to give your avatar a wedding wish.'}:selected===4?{name:'Aisyah & Hakim',wish:'Selamat datang! Thank you for celebrating with us.'}:selected===null?null:displayGuests[selected]??null
   return <section ref={hall} className="card panel relative left-1/2 mx-0! w-[min(1080px,calc(100vw_-_32px))] -translate-x-1/2 fullscreen:left-0 fullscreen:translate-x-0 fullscreen:overflow-auto">
-    <div className="flex flex-wrap items-start justify-between gap-2"><div><div className="mb-2 font-bold uppercase tracking-widest text-[#754e59]">✿ Majlis Maya</div><h2>Virtual Wedding Hall</h2></div><span className="border border-[#d4b7a7] bg-[#f1dfd7] px-2 py-1 font-bold">Live hall</span></div>
+    <div className="flex flex-wrap items-start justify-between gap-2"><div><div className="mb-2 font-bold uppercase tracking-widest text-[#754e59]">✿ Majlis Maya</div><h2>Virtual Wedding Hall</h2></div><span className="border border-[#d4b7a7] bg-[#f1dfd7] px-2 py-1 font-bold">{otherGuests.length?'Live hall':'Sample guests'}</span></div>
     <p id="hall-guide">Tap the floor or use the arrow keys or WASD when the hall is focused. Choose a wandering guest or the couple to read their message.</p>
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-bold">
       <span className="border border-[#d4b7a7] bg-[#f1dfd7] px-2 py-1">{tables.length} side tables · Open walking floor</span>
       <button ref={screenButton} className="hall-button px-3" onClick={toggleFullscreen}>{fullscreen?'Exit fullscreen':'⛶ Fullscreen'}</button>
     </div>
     {screenNotice&&<p role="status" className="mt-2">{screenNotice}</p>}
-    <div ref={input} tabIndex={0} role="group" aria-label="Walkable wedding hall" aria-describedby="hall-guide" className={`hall-map relative mt-4 cursor-crosshair border-2 border-[#a98069] ${paused?'hall-paused':''}`} onKeyDown={e=>{
+    <div id="hall-map" ref={input} tabIndex={0} role="group" aria-label="Walkable wedding hall" aria-describedby="hall-guide" className={`hall-map relative mt-4 cursor-crosshair border-2 border-[#a98069] ${paused?'hall-paused':''}`} onKeyDown={e=>{
       if(e.target!==e.currentTarget)return
       const i=['arrowup w','arrowleft a','arrowdown s','arrowright d'].findIndex(keys=>keys.split(' ').includes(e.key.toLowerCase()))
       if(i>=0){e.preventDefault();step(dirs[i])}
